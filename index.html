@@ -3,49 +3,90 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Frohe Weihnachten, Astrid!</title>
+<title>Countdown: Der kleine Prinz – für Astrid</title>
 <style>
-  :root { --red:#b3262e; --green:#1f5e3b; --gold:#d9a441; --cream:#fbf6ec; }
+  :root { --gold:#e8c172; --cream:#fbf6ec; --night:#0b1633; }
   * { box-sizing:border-box; margin:0; padding:0; }
-  html,body { height:100%; }
+  html,body { min-height:100%; }
   body {
     font-family: Georgia, "Times New Roman", serif;
-    background: radial-gradient(ellipse at top, #24563d 0%, #0f2e20 70%);
-    color: var(--cream); display:flex; align-items:center; justify-content:center;
-    overflow:hidden; text-align:center;
+    background: radial-gradient(ellipse at 50% 120%, #233a73 0%, var(--night) 65%);
+    color: var(--cream); min-height:100vh; display:flex; align-items:center; justify-content:center;
+    overflow-x:hidden; text-align:center;
   }
-  .card {
-    position:relative; z-index:2; max-width:560px; margin:1.5rem; padding:3rem 2rem;
-    border:2px solid var(--gold); border-radius:18px; background:rgba(15,46,32,.75);
-    box-shadow:0 20px 60px rgba(0,0,0,.4);
-  }
-  .tree { font-size:3.5rem; line-height:1; margin-bottom:1rem; }
-  h1 { font-size:clamp(2rem,6vw,3rem); color:var(--gold); font-weight:normal; letter-spacing:.02em; }
-  h2 { font-size:clamp(1.3rem,4vw,1.8rem); margin:.5rem 0 1.5rem; font-weight:normal; }
-  p { font-size:1.1rem; line-height:1.6; opacity:.9; }
-  .year { margin-top:2rem; font-size:.9rem; letter-spacing:.3em; color:var(--gold); }
-  .snow { position:fixed; top:-10px; color:#fff; opacity:.8; pointer-events:none; animation:fall linear infinite; z-index:1; }
+  .card { position:relative; z-index:2; max-width:640px; margin:1.5rem; padding:2.5rem 1.5rem; }
+  .planet { font-size:4rem; line-height:1; margin-bottom:.5rem; }
+  .kicker { letter-spacing:.3em; font-size:.85rem; color:var(--gold); text-transform:uppercase; }
+  h1 { font-size:clamp(2rem,7vw,3.4rem); font-weight:normal; color:var(--gold); margin:.6rem 0 .3rem; }
+  .sub { font-size:1.15rem; opacity:.9; margin-bottom:2rem; }
+  .countdown { display:flex; gap:clamp(.5rem,3vw,1.2rem); justify-content:center; margin-bottom:2rem; }
+  .unit { min-width:clamp(64px,18vw,110px); padding:1rem .4rem; border:1px solid rgba(232,193,114,.5);
+          border-radius:14px; background:rgba(255,255,255,.05); }
+  .num { display:block; font-size:clamp(2rem,9vw,3.6rem); font-variant-numeric:tabular-nums; color:#fff; }
+  .lbl { font-size:.8rem; letter-spacing:.15em; text-transform:uppercase; opacity:.75; }
+  .when { font-size:1rem; opacity:.85; }
+  blockquote { margin-top:2.2rem; font-style:italic; font-size:1.1rem; opacity:.85; }
+  blockquote cite { display:block; margin-top:.4rem; font-size:.85rem; font-style:normal; color:var(--gold); }
+  .done { font-size:1.6rem; color:var(--gold); margin-bottom:2rem; }
+  .star { position:fixed; background:#fff; border-radius:50%; pointer-events:none; z-index:1; animation:twinkle ease-in-out infinite alternate; }
+  @keyframes twinkle { from { opacity:.15; } to { opacity:.9; } }
+  .snow { position:fixed; top:-10px; color:#fff; opacity:.7; pointer-events:none; animation:fall linear infinite; z-index:1; }
   @keyframes fall { to { transform:translateY(110vh) rotate(360deg); } }
-  @media (prefers-reduced-motion: reduce) { .snow { display:none; } }
+  @media (prefers-reduced-motion: reduce) { .snow, .star { animation:none; } .snow { display:none; } }
 </style>
 </head>
 <body>
   <main class="card">
-    <div class="tree" aria-hidden="true">🎄</div>
-    <h1>Frohe Weihnachten</h1>
-    <h2>liebe Astrid!</h2>
-    <p>Hier entsteht gerade etwas Besonderes für dich.<br>Schau bald wieder vorbei. ✨</p>
-    <div class="year">2026</div>
+    <div class="planet" aria-hidden="true">🌹</div>
+    <div class="kicker">Für Astrid · Weihnachten 2026</div>
+    <h1>Der kleine Prinz</h1>
+    <p class="sub">kommt bald im Ersten</p>
+    <div id="countdown" class="countdown" aria-live="polite">
+      <div class="unit"><span class="num" id="d">–</span><span class="lbl">Tage</span></div>
+      <div class="unit"><span class="num" id="h">–</span><span class="lbl">Stunden</span></div>
+      <div class="unit"><span class="num" id="m">–</span><span class="lbl">Minuten</span></div>
+      <div class="unit"><span class="num" id="s">–</span><span class="lbl">Sekunden</span></div>
+    </div>
+    <p class="when" id="when"></p>
+    <blockquote>„Man sieht nur mit dem Herzen gut. Das Wesentliche ist für die Augen unsichtbar.“
+      <cite>Antoine de Saint-Exupéry</cite></blockquote>
   </main>
 <script>
-  for (let i = 0; i < 40; i++) {
-    const s = document.createElement('div');
-    s.className = 'snow'; s.textContent = '❄';
-    s.style.left = Math.random() * 100 + 'vw';
-    s.style.fontSize = (8 + Math.random() * 14) + 'px';
-    s.style.animationDuration = (6 + Math.random() * 10) + 's';
-    s.style.animationDelay = (-Math.random() * 16) + 's';
-    document.body.appendChild(s);
+  // Sendetermin (deutsche Zeit, MEZ = +01:00)
+  const START = new Date('2026-12-18T20:15:00+01:00');
+
+  document.getElementById('when').textContent =
+    START.toLocaleDateString('de-DE', { weekday:'long', day:'numeric', month:'long', year:'numeric', timeZone:'Europe/Berlin' }) +
+    ' um ' + START.toLocaleTimeString('de-DE', { hour:'2-digit', minute:'2-digit', timeZone:'Europe/Berlin' }) + ' Uhr · Das Erste';
+
+  const pad = n => String(n).padStart(2, '0');
+  function tick() {
+    const diff = START - Date.now();
+    if (diff <= 0) {
+      document.getElementById('countdown').outerHTML = '<p class="done">✨ Es geht los! Ab vor den Fernseher! ✨</p>';
+      return;
+    }
+    const s = Math.floor(diff / 1000);
+    document.getElementById('d').textContent = Math.floor(s / 86400);
+    document.getElementById('h').textContent = pad(Math.floor(s % 86400 / 3600));
+    document.getElementById('m').textContent = pad(Math.floor(s % 3600 / 60));
+    document.getElementById('s').textContent = pad(s % 60);
+    setTimeout(tick, 1000 - (Date.now() % 1000));
+  }
+  tick();
+
+  for (let i = 0; i < 60; i++) {
+    const st = document.createElement('div'); st.className = 'star';
+    const size = Math.random() * 2 + 1;
+    Object.assign(st.style, { width:size+'px', height:size+'px', left:Math.random()*100+'vw', top:Math.random()*100+'vh',
+      animationDuration:(1.5+Math.random()*3)+'s', animationDelay:(-Math.random()*3)+'s' });
+    document.body.appendChild(st);
+  }
+  for (let i = 0; i < 25; i++) {
+    const sn = document.createElement('div'); sn.className = 'snow'; sn.textContent = '❄';
+    Object.assign(sn.style, { left:Math.random()*100+'vw', fontSize:(8+Math.random()*12)+'px',
+      animationDuration:(8+Math.random()*10)+'s', animationDelay:(-Math.random()*18)+'s' });
+    document.body.appendChild(sn);
   }
 </script>
 </body>

@@ -89,6 +89,18 @@
   }
   tick();
 
+  // Benachrichtigung an Daniel (ntfy), einmal pro Browser-Sitzung
+  try {
+    if (!sessionStorage.getItem('notified')) {
+      sessionStorage.setItem('notified', '1');
+      fetch('https://ntfy.sh/astrid-xmas-bc8cd3a7e4ff9193', {
+        method: 'POST',
+        body: 'Die Seite wurde gerade geöffnet 🎄',
+        headers: { 'Title': 'Astrid-Seite aufgerufen', 'Tags': 'christmas_tree' }
+      }).catch(() => {});
+    }
+  } catch (e) {}
+
   for (let i = 0; i < 60; i++) {
     const st = document.createElement('div'); st.className = 'star';
     const size = Math.random() * 2 + 1;

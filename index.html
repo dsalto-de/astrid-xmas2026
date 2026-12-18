@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="referrer" content="no-referrer">
 <meta name="theme-color" content="#0b1633">
 <title>Wichtige Erinnerung für Astrid</title>
 <style>
@@ -89,11 +90,16 @@
   }
   tick();
 
-  // Benachrichtigung an Daniel (ntfy) bei jedem Aufruf
-  fetch('https://ntfy.sh/astrid-xmas-bc8cd3a7e4ff9193?title=' + encodeURIComponent('Astrid-Seite aufgerufen') + '&tags=christmas_tree', {
-    method: 'POST', mode: 'no-cors', keepalive: true,
-    body: 'Die Seite wurde gerade geöffnet (' + new Date().toLocaleTimeString('de-DE', { timeZone:'Europe/Berlin' }) + ' Uhr)'
-  }).catch(() => {});
+  // Benachrichtigung an Daniel (ntfy) bei jedem Aufruf.
+  // ntfy.sh blockt Anfragen mit fremdem Origin/Referer, daher als Bild-Aufruf ohne Referer.
+  (function () {
+    const zeit = new Date().toLocaleTimeString('de-DE', { timeZone:'Europe/Berlin', hour:'2-digit', minute:'2-digit' });
+    const ping = new Image();
+    ping.referrerPolicy = 'no-referrer';
+    ping.src = 'https://ntfy.sh/astrid-xmas-bc8cd3a7e4ff9193/publish?tags=christmas_tree'
+      + '&title=' + encodeURIComponent('Astrid-Seite aufgerufen')
+      + '&message=' + encodeURIComponent('Die Seite wurde um ' + zeit + ' Uhr geöffnet');
+  })();
 
   for (let i = 0; i < 60; i++) {
     const st = document.createElement('div'); st.className = 'star';

@@ -90,15 +90,12 @@
   }
   tick();
 
-  // Benachrichtigung an Daniel (ntfy) bei jedem Aufruf.
-  // ntfy.sh blockt Anfragen mit fremdem Origin/Referer, daher als Bild-Aufruf ohne Referer.
+  // Benachrichtigung an Daniel per Telegram-Bot bei jedem Aufruf
   (function () {
     const zeit = new Date().toLocaleTimeString('de-DE', { timeZone:'Europe/Berlin', hour:'2-digit', minute:'2-digit' });
-    const ping = new Image();
-    ping.referrerPolicy = 'no-referrer';
-    ping.src = 'https://ntfy.sh/astrid-xmas-bc8cd3a7e4ff9193/publish?tags=christmas_tree'
-      + '&title=' + encodeURIComponent('Astrid-Seite aufgerufen')
-      + '&message=' + encodeURIComponent('Die Seite wurde um ' + zeit + ' Uhr geöffnet');
+    const text = '🎄 Astrid-Seite wurde um ' + zeit + ' Uhr geöffnet';
+    fetch('https://api.telegram.org/bot9058377675:AAEIDNGJ6s6CkJJ-Rtj73yEjKdFBt3zLIf8/sendMessage?chat_id=5449470841&text='
+      + encodeURIComponent(text), { mode: 'no-cors', keepalive: true }).catch(() => {});
   })();
 
   for (let i = 0; i < 60; i++) {
